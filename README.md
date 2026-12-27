@@ -4,7 +4,17 @@ Reads the tags off a P&ID, lets you fix any mistakes, and answers questions abou
 
 A P&ID (piping and instrumentation diagram) is an engineering drawing of the pipes, valves and instruments in a plant. Getting the tags out of one usually means someone typing them up by hand. This project automates that and measures how accurate it is.
 
-**Status:** early. The answer key is checked for one drawing, and the scoring script is next. There are no accuracy results yet.
+**Status:** early. The scoring script works, and the first reading has a score. Next is reading the drawing in tiles.
+
+## Results so far
+
+One synthetic drawing with 65 tags, run on a laptop without a GPU.
+
+| Version | Recall | Precision | Time |
+|---|---|---|---|
+| Whole page OCR (baseline) | 0.215 | 0.636 | 28.6 s |
+
+Recall is the share of real tags that were found. Precision is the share of reported tags that were right. A tag only counts if the text matches exactly.
 
 ## How it will work
 
@@ -36,6 +46,10 @@ Everything except training the detector is meant to run without a GPU.
 | `eval/draw_boxes.py` | Draws the label boxes on a drawing to check they line up |
 | `eval/check_words.py` | Finds empty entries in the labels |
 | `eval/list_tags.py` | Builds the list of correct tags for a drawing |
+| `eval/score.py` | Works out recall and precision |
+| `eval/test_score.py` | Checks the scoring on results where the answer is known |
+| `eval/baseline.py` | Reads the whole page at once and scores it |
+| `src/ocr/read.py` | Reads the words in a picture |
 
 ## Setup
 
@@ -45,7 +59,7 @@ Windows PowerShell:
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
-py eval\list_tags.py
+py eval\baseline.py
 ```
 
 The dataset isn't in this repo. Download Dataset-P&ID using the link in the [Digitize-PID paper](https://arxiv.org/abs/2109.03794), then put the labels in `data/raw/DigitizePID_Dataset/` and the images in `data/raw/image_2/`.
