@@ -4,7 +4,7 @@ Reads the tags off a P&ID, lets you fix any mistakes, and answers questions abou
 
 A P&ID (piping and instrumentation diagram) is an engineering drawing of the pipes, valves and instruments in a plant. Getting the tags out of one usually means someone typing them up by hand. This project automates that and measures how accurate it is.
 
-**Status:** early. The scoring script works, and the first reading has a score. Next is reading the drawing in tiles.
+**Status:** early. The scoring script works, and the first reading has a score. The drawing is read in tiles, both normally and turned on its side, and split tags are joined. Next is testing on real drawings.
 
 ## Results so far
 
@@ -13,8 +13,21 @@ One synthetic drawing with 65 tags, run on a laptop without a GPU.
 | Version | Recall | Precision | Time |
 |---|---|---|---|
 | Whole page OCR (baseline) | 0.215 | 0.636 | 28.6 s |
+| Overlapping tiles | 0.400 | 0.867 | 40.1 s |
+| Tiles + sideways text | 0.785 | 0.927 | 92.3 s |
 
 Recall is the share of real tags that were found. Precision is the share of reported tags that were right. A tag only counts if the text matches exactly.
+
+With split tags joined as well, the current version was run on three drawings that weren't used to write the joining rule:
+
+| Drawing | Tags found | Recall | Precision |
+|---|---|---|---|
+| 50 | 66 of 70 | 0.943 | 0.930 |
+| 300 | 142 of 146 | 0.973 | 0.993 |
+| 490 | 81 of 82 | 0.988 | 0.988 |
+| Total | 289 of 298 | 0.970 | 0.976 |
+
+These drawings are synthetic and clean. Real drawings haven't been tested yet and will probably score lower.
 
 ## How it will work
 
@@ -49,7 +62,14 @@ Everything except training the detector is meant to run without a GPU.
 | `eval/score.py` | Works out recall and precision |
 | `eval/test_score.py` | Checks the scoring on results where the answer is known |
 | `eval/baseline.py` | Reads the whole page at once and scores it |
+| `eval/tiled.py` | Reads the drawing in tiles and scores it |
+| `eval/run.py` | Runs the full version on any drawing and scores it |
+| `src/pipeline.py` | Reads a whole drawing, normal and sideways text |
 | `src/ocr/read.py` | Reads the words in a picture |
+| `src/ocr/tiles.py` | Cuts a drawing into overlapping tiles |
+| `src/ocr/merge.py` | Removes words that were read twice |
+| `src/tags/join.py` | Joins stacked words into one tag |
+| `src/tags/rules.py` | Marks each word as a tag, needs review, or not a tag |
 
 ## Setup
 
@@ -59,7 +79,7 @@ Windows PowerShell:
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
-py eval\baseline.py
+py eval\run.py 0
 ```
 
 The dataset isn't in this repo. Download Dataset-P&ID using the link in the [Digitize-PID paper](https://arxiv.org/abs/2109.03794), then put the labels in `data/raw/DigitizePID_Dataset/` and the images in `data/raw/image_2/`.
