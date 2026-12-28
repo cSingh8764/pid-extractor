@@ -4,6 +4,8 @@ from src.ocr.merge import merge
 from src.ocr.read import read_words
 from src.ocr.tiles import cut_tiles
 
+SMALL = 4000  # drawings narrower than this get doubled in size first
+
 
 def read_in_tiles(image):
   # Reads every tile and gives positions measured on the whole image
@@ -27,6 +29,11 @@ def is_tall(box):
 
 def read_drawing(image):
   # Returns every word on the drawing, normal and sideways, as (text, box)
+  if image.width < SMALL:
+    # Small text is easier to read when it's bigger, so read a doubled copy
+    bigger = image.resize((image.width * 2, image.height * 2), Image.Resampling.LANCZOS)
+    return [(text, tuple(side / 2 for side in box)) for text, box in read_drawing(bigger)]
+
   normal = [(text, box) for text, box in read_in_tiles(image) if not is_tall(box)]
 
   # Turn the drawing clockwise so the sideways text reads left to right

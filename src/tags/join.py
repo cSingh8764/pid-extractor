@@ -1,8 +1,8 @@
 import re
 
-LETTERS = r"[A-Z]{2,4}"  # SDL
+LETTERS = r"[A-Z]{2,4}"  # SDL or MSIV
 CODE = r"[A-Z]{2,3}-\d{1,2}"  # RO-10 or LG-10
-NUMBER = r"\d{2,4}"  # 101
+NUMBER = r"\d{2,6}[A-Z]?"  # 101 or 14089A
 
 
 def clean(text):
