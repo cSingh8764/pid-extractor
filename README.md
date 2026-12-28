@@ -4,9 +4,24 @@ Reads the tags off a P&ID, lets you fix any mistakes, and answers questions abou
 
 A P&ID (piping and instrumentation diagram) is an engineering drawing of the pipes, valves and instruments in a plant. Getting the tags out of one usually means someone typing them up by hand. This project automates that and measures how accurate it is.
 
-**Status:** early. The scoring script works, and the first reading has a score. The drawing is read in tiles, both normally and turned on its side, and split tags are joined. Next is testing on real drawings.
+**Status:** the tag reader works and has been scored on computer-made and real drawings. Next is a symbol detector that catches missed tags. The app and chatbot aren't built yet.
 
 ## Results so far
+
+### Real drawings
+
+Three drawings from the OPEN100 reactor project that weren't used while building:
+
+| Drawing | Tags found | Recall | Precision |
+|---|---|---|---|
+| 1 | 29 of 39 | 0.744 | 0.853 |
+| 2 | 51 of 61 | 0.836 | 0.911 |
+| 11 | 43 of 53 | 0.811 | 0.956 |
+| Total | 123 of 153 | 0.804 | 0.911 |
+
+The correct tags for these were drafted from the reader's own output, then corrected and checked by eye with help from an AI assistant. The pipe number pattern was written for OPEN100's format, so another company's drawings would need their own.
+
+### Computer-made drawings
 
 One synthetic drawing with 65 tags, run on a laptop without a GPU.
 
@@ -28,7 +43,7 @@ The joining rule was written using this drawing and two others, so a perfect sco
 | 490 | 81 of 82 | 0.988 | 0.988 |
 | Total | 289 of 298 | 0.970 | 0.976 |
 
-These drawings are synthetic and clean. Real drawings haven't been tested yet and will probably score lower.
+These drawings are synthetic and clean, which is why they score higher than the real ones. Another 50 are set aside for a final test and haven't been run.
 
 ## How it will work
 
@@ -65,6 +80,9 @@ Everything except training the detector is meant to run without a GPU.
 | `eval/baseline.py` | Reads the whole page at once and scores it |
 | `eval/tiled.py` | Reads the drawing in tiles and scores it |
 | `eval/run.py` | Runs the full version on any drawing and scores it |
+| `eval/run_real.py` | Scores the reader on the real drawings |
+| `eval/make_test_set.py` | Picked the 50 drawings set aside for the final test |
+| `eval/get_real_drawings.py` | Downloads the real drawings |
 | `src/pipeline.py` | Reads a whole drawing, normal and sideways text |
 | `src/ocr/read.py` | Reads the words in a picture |
 | `src/ocr/tiles.py` | Cuts a drawing into overlapping tiles |
@@ -84,6 +102,13 @@ py eval\run.py 0
 ```
 
 The dataset isn't in this repo. Download Dataset-P&ID using the link in the [Digitize-PID paper](https://arxiv.org/abs/2109.03794), then put the labels in `data/raw/DigitizePID_Dataset/` and the images in `data/raw/image_2/`.
+
+The real drawings come from [PID2Graph](https://zenodo.org/records/14803338), which took them from the [OPEN100](https://www.open-100.com/) project by the Energy Impact Center. To download them:
+
+```powershell
+pip install remotezip
+py eval\get_real_drawings.py
+```
 
 ## Progress
 
