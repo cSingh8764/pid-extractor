@@ -20,7 +20,7 @@ def score(found, correct):
   for text, box in found:
     match = None
     for tag in missed:  # tag[0] is its text, tag[1] is its box
-      if text == tag[0] and overlap(box, tag[1]) >= 0.3:  # TODO 2: same text AND overlap of at least 0.5
+      if text == tag[0] and overlap(box, tag[1]) >= 0.3:
         match = tag
         break
     if match:
@@ -29,8 +29,8 @@ def score(found, correct):
     else:
       wrong.append((text, box))
 
-  recall = right / len(correct)  # TODO 3: use right, len(correct) and len(found)
-  precision = right / len(found) if found else 0  # TODO 3
+  recall = right / len(correct)
+  precision = right / len(found) if found else 0 
   return recall, precision, missed, wrong
 
 

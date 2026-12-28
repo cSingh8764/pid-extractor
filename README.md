@@ -15,10 +15,11 @@ One synthetic drawing with 65 tags, run on a laptop without a GPU.
 | Whole page OCR (baseline) | 0.215 | 0.636 | 28.6 s |
 | Overlapping tiles | 0.400 | 0.867 | 40.1 s |
 | Tiles + sideways text | 0.785 | 0.927 | 92.3 s |
+| Tiles + sideways text + joined tags | 1.000 | 1.000 | 124.9 s |
 
 Recall is the share of real tags that were found. Precision is the share of reported tags that were right. A tag only counts if the text matches exactly.
 
-With split tags joined as well, the current version was run on three drawings that weren't used to write the joining rule:
+The joining rule was written using this drawing and two others, so a perfect score here is expected. The fairer test is three drawings that weren't used to write it:
 
 | Drawing | Tags found | Recall | Precision |
 |---|---|---|---|
