@@ -4,7 +4,7 @@ Reads the tags off a P&ID, lets you fix any mistakes, and answers questions abou
 
 A P&ID (piping and instrumentation diagram) is an engineering drawing of the pipes, valves and instruments in a plant. Getting the tags out of one usually means someone typing them up by hand. This project automates that and measures how accurate it is.
 
-**Status:** the tag reader works and has been scored on computer-made and real drawings. Next is a symbol detector that catches missed tags. The app and chatbot aren't built yet.
+**Status:** you can upload a drawing, see its tags highlighted, and fix them. The symbol detector is being trained, and the chatbot isn't built yet.
 
 ## Results so far
 
@@ -89,6 +89,11 @@ Everything except training the detector is meant to run without a GPU.
 | `src/ocr/merge.py` | Removes words that were read twice |
 | `src/tags/join.py` | Joins stacked words into one tag |
 | `src/tags/rules.py` | Marks each word as a tag, needs review, or not a tag |
+| `src/db.py` | Saves drawings and tags in SQLite |
+| `app/main.py` | The backend: uploads, reading in the background, editing and export |
+| `web/` | The website: upload page and review screen |
+| `train/` | Prepares the data and trains the symbol detector |
+| `tests/` | Checks the backend |
 
 ## Setup
 
@@ -98,8 +103,25 @@ Windows PowerShell:
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
-py eval\run.py 0
 ```
+
+To use the app, start the backend:
+
+```powershell
+py -m uvicorn app.main:app
+```
+
+Then start the website in a second window (needs [Node.js](https://nodejs.org)):
+
+```powershell
+cd web
+npm install
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000).
+
+To run the tests: `pip install pytest httpx`, then `py -m pytest`. To score the reader on one drawing: `py eval\run.py 0`.
 
 The dataset isn't in this repo. Download Dataset-P&ID using the link in the [Digitize-PID paper](https://arxiv.org/abs/2109.03794), then put the labels in `data/raw/DigitizePID_Dataset/` and the images in `data/raw/image_2/`.
 
