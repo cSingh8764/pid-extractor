@@ -34,6 +34,11 @@ def score(found, correct):
   return recall, precision, missed, wrong
 
 
+def not_flagged(missed, flagged):
+  # The missed tags that nobody would notice, because the app didn't flag that spot
+  return [tag for tag in missed if not any(overlap(tag[1], box) > 0.2 for text, box in flagged)]
+
+
 if __name__ == "__main__":
   # A made-up drawing with 4 real tags, where the app found 3
   correct = [("SDL-101", (0, 0, 100, 50)), ("CD-26701", (200, 0, 300, 50)),

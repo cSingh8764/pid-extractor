@@ -20,3 +20,10 @@ def read_words(image):
         box = (left * width, top * height, right * width, bottom * height)
         words.append((word.value, box))
   return words
+
+
+def read_lines(pictures):
+  # Reads small pictures that each hold one line of text, without searching for the text first
+  if not pictures:
+    return []
+  return [text for text, sure in model.reco_predictor([np.array(p.convert("RGB")) for p in pictures])]

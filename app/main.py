@@ -12,9 +12,7 @@ from PIL import Image
 from pydantic import BaseModel, Field, field_validator
 
 from src import db
-from src.pipeline import read_drawing
-from src.tags.join import join_tags
-from src.tags.rules import check_tag
+from src.pipeline import read_tags
 
 PICTURES = Path("data/app/pictures")
 MAX_MB = 50
@@ -88,9 +86,8 @@ def process(drawing_id):
         db.update_drawing(drawing_id, "reading", percent)
 
     with Image.open(picture_path(drawing_id)) as image:
-      words = join_tags(read_drawing(image.convert("RGB"), on_progress))
-    tags = [(text, box, check_tag(text)) for text, box in words]
-    db.add_tags(drawing_id, [tag for tag in tags if tag[2] != "not a tag"])
+      tags = read_tags(image.convert("RGB"), on_progress)
+    db.add_tags(drawing_id, tags)
     db.update_drawing(drawing_id, "done", 100)
   except Exception as error:
     print(f"Reading {drawing_id} failed: {error!r}")
